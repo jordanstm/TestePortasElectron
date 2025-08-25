@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Electron App</title>
+  </head>
+  <body>
+    <h2>🔌 Portas Seriais Disponíveis</h2>
+    <ul id="lista-portas">Carregando...</ul>
+
+    <h2>🖨️ Enviar Texto para Impressora</h2>
+    <textarea id="texto" rows="6" cols="40" placeholder="Digite aqui..."></textarea><br>
+    <button onclick="enviarParaImpressora()">Imprimir</button>
+
+    <script>
+      async function carregarPortas() {
+        try {
+          const portas = await window.electron?.listarPortas?.();
+          const lista = document.getElementById('lista-portas');
+          lista.innerHTML = '';
+
+          if (portas && portas.length > 0) {
+            portas.forEach(p => {
+              const li = document.createElement('li');
+              li.textContent = p;
+              lista.appendChild(li);
+            });
+          } else {
+            lista.innerHTML = '<li>Nenhuma porta encontrada</li>';
+          }
+        } catch (err) {
+          console.error('Erro ao listar portas:', err);
+          document.getElementById('lista-portas').innerHTML = '<li>Erro ao carregar portas</li>';
+        }
+      }
+
+      function enviarParaImpressora() {
+        const texto = document.getElementById('texto').value;
+        if (window.electron?.imprimirTexto) {
+          window.electron.imprimirTexto(texto);
+        } else {
+          alert('Função de impressão não disponível');
+        }
+      }
+
+      carregarPortas();
+    </script>
+  </body>
+</html>
